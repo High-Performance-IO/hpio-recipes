@@ -34,7 +34,7 @@ class Capio(CMakePackage):
     # Build conflicts
     conflicts("platform=windows", msg="CAPIO only supports Linux")
     conflicts("platform=darwin", msg="CAPIO only supports Linux")
-    
+    conflicts("architecture=arm64", msg="CAPIO is not yet supported on ARM CPU architecture")    
 
     def cmake_args(self) -> List[str]:
         target = "Debug" if "+debug" in self.spec else "Release"
