@@ -1,7 +1,10 @@
 
 # SPACK Repository for High-Performance IO
 
-This repository contains the [Spack](https://spack.readthedocs.io/) installation scripts for **CAPIO**, maintained by the High-Performance IO organization.
+This repository contains the [Spack](https://spack.readthedocs.io/) installation scripts for **CAPIO**, maintained by the High-Performance IO organization. 
+
+> [!WARNING]  
+> To use this method, you need spack >= v1.0.0
 
 ## 📦 Installation
 
