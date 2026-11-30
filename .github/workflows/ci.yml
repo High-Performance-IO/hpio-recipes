@@ -111,6 +111,7 @@ jobs:
         run: |
           echo "EESSI_USER_INSTALL=$HOME/eessi-ci" >> "$GITHUB_ENV"
           export EESSI_USER_INSTALL="$HOME/eessi-ci"
+          mkdir -p "$EESSI_USER_INSTALL"
           module load EESSI-extend
           eb --version
           eb --show-config

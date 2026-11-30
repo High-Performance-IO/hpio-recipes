@@ -100,6 +100,7 @@ Quick local build inside an initialized EESSI environment (from the repository r
 
 ```bash
 export EESSI_USER_INSTALL="$HOME/eessi-user"
+mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
 eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2025b.eb
 ```

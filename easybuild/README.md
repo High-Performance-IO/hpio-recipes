@@ -17,6 +17,7 @@ From the repository root, initialize EESSI (`2025.06` or `2026.06`), load `EESSI
 # Example for EESSI 2025.06 (substitute 2026.06 / gompi-2026.1 for 2026.06)
 source /cvmfs/software.eessi.io/versions/2025.06/init/bash
 export EESSI_USER_INSTALL="$HOME/eessi-user"
+mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
 
 eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2025b.eb
