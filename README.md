@@ -38,7 +38,7 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
    From GitHub:
    ```bash
-   spack repo add https://github.com/High-Performance-IO/hpio-spack.git
+   spack repo add https://github.com/High-Performance-IO/hpio-recipes.git
    ```
 
    Or from a local clone (pass the package repository directory directly):
