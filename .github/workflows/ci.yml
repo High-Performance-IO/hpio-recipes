@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  spack:
+    name: Spack (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake git pkg-config libopenmpi-dev openmpi-bin
+
+      - name: Set up Spack
+        uses: spack/setup-spack@v3
+        with:
+          spack_ref: releases/v1.2
+          packages_ref: v2026.06.0
+          spack_path: _spack
+          packages_path: _spack-packages
+          buildcache: true
+
+      - name: Configure Spack and register hpio repository
+        shell: spack-bash {0}
+        run: |
+          spack --version
+          spack compiler find
+          spack external find --not-buildable cmake git gmake pkgconf openmpi
+          spack repo add "$GITHUB_WORKSPACE/spack/repos/spack_repo/hpio"
+          spack repo list
+
+      - name: Audit repository and validate specs
+        shell: spack-bash {0}
+        run: |
+          python3 -c '
+          import os, yaml
+          with open("spack-repo-index.yaml") as f:
+              paths = yaml.safe_load(f)["repo_index"]["paths"]
+          assert paths == ["spack/repos/spack_repo/hpio"], paths
+          assert os.path.isfile(os.path.join(paths[0], "repo.yaml"))
+          '
+          spack audit packages capio
+          spack spec capio@2.0.0-alpha.1
+          spack spec capio@2.0.0-alpha.1 ~mpi
+          spack spec capio@2.0.0-alpha.1 +log
+
+      - name: Install CAPIO with Spack
+        shell: spack-bash {0}
+        run: |
+          spack install --fail-fast capio@2.0.0-alpha.1
+          spack install --fail-fast capio@2.0.0-alpha.1 ~mpi
+
+      - name: Verify Spack installation
+        shell: spack-bash {0}
+        run: |
+          spack load capio@2.0.0-alpha.1 +mpi
+          capio_server --help
+          CAPIO_PREFIX=$(spack location -i capio@2.0.0-alpha.1 +mpi)
+          test -f "$CAPIO_PREFIX/lib/libcapio_posix.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix.so"
+          test -f "$CAPIO_PREFIX/lib/libcapio_posix_fs.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix_fs.so"
+
+  eessi:
+    name: EESSI ${{ matrix.target.eessi_version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        target:
+          - eessi_version: '2025.06'
+            toolchain_version: '2025b'
+            easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2025b.eb
+          - eessi_version: '2026.06'
+            toolchain_version: '2026.1'
+            easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up EESSI
+        uses: eessi/github-action-eessi@v3
+        with:
+          eessi_stack_version: ${{ matrix.target.eessi_version }}
+          eessi_repositories: software.eessi.io
+          init_direnv: 'false'
+
+      - name: Configure EESSI-extend and dry-run EasyBuild
+        shell: bash
+        run: |
+          echo "EESSI_USER_INSTALL=$HOME/eessi-ci" >> "$GITHUB_ENV"
+          export EESSI_USER_INSTALL="$HOME/eessi-ci"
+          module load EESSI-extend
+          eb --version
+          eb --show-config
+          eb --robot --dry-run "${{ matrix.target.easyconfig }}"
+
+      - name: Build and install CAPIO with EasyBuild
+        shell: bash
+        run: |
+          module load EESSI-extend
+          eb --robot "${{ matrix.target.easyconfig }}"
+
+      - name: Verify EESSI installation
+        shell: bash
+        run: |
+          module load EESSI-extend
+          module load "CAPIO/2.0.0-alpha.1-gompi-${{ matrix.target.toolchain_version }}"
+          capio_server --help
+          test -f "$EBROOTCAPIO/lib/libcapio_posix.so"
+          test -f "$EBROOTCAPIO/lib/libcapio_posix_fs.so"

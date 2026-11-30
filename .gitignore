@@ -1,5 +1,21 @@
 /spack-core
+/_spack
+/_spack-packages
+/spack-packages
 /pyrightconfig.json
+
+#######################################
+# Spack & EasyBuild / EESSI artifacts #
+#######################################
+
+.spack-env/
+spack.lock
+/eessi-ci
+easybuild_obj/
+ebfiles_repo/
+*.tar.gz
+*.tar.bz2
+*.tar.xz
 
 ###########################
 # Python-specific ignores #

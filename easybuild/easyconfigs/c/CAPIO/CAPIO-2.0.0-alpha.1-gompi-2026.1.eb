@@ -1,0 +1,144 @@
+easyblock = 'CMakeMake'
+
+name = 'CAPIO'
+version = '2.0.0-alpha.1'
+
+homepage = 'https://capio.hpc4ai.it'
+description = """CAPIO (Cross-Application Programmable I/O) is a middleware aimed at injecting
+streaming capabilities into workflow steps without changing the application codebase."""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+toolchainopts = {'pic': True}
+
+local_mtcl_commit = '2d534f7c1d594717e7081d88f1ac90c8b30758b1'
+local_syscall_intercept_commit = '413be04b1364be144a4c10043e036195c5224ba2'
+local_capstone_commit = 'accf4df62f1fba6f92cae692985d27063552601c'
+
+sources = [
+    {
+        'filename': '%(namelower)s-%(version)s.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/capio/archive/refs/tags/'],
+        'download_filename': '%(version)s.tar.gz',
+    },
+    {
+        'filename': 'CAPIO-CL-2.1.0.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/CAPIO-CL/archive/refs/tags/'],
+        'download_filename': 'v2.1.0.tar.gz',
+    },
+    {
+        'filename': 'CALF-0.3.1.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/calf/archive/refs/tags/'],
+        'download_filename': 'v0.3.1.tar.gz',
+    },
+    {
+        'filename': f'MTCL-{local_mtcl_commit}.tar.gz',
+        'source_urls': ['https://github.com/ParaGroup/MTCL/archive/'],
+        'download_filename': f'{local_mtcl_commit}.tar.gz',
+    },
+    {
+        'filename': 'yaml-cpp-0.9.0.tar.gz',
+        'source_urls': ['https://github.com/jbeder/yaml-cpp/archive/refs/tags/'],
+        'download_filename': 'yaml-cpp-0.9.0.tar.gz',
+    },
+    {
+        'filename': 'tomlplusplus-3.4.0.tar.gz',
+        'source_urls': ['https://github.com/marzer/tomlplusplus/archive/refs/tags/'],
+        'download_filename': 'v3.4.0.tar.gz',
+    },
+    {
+        'filename': 'jsoncons-1.8.1.tar.gz',
+        'source_urls': ['https://github.com/danielaparker/jsoncons/archive/refs/tags/'],
+        'download_filename': 'v1.8.1.tar.gz',
+    },
+    {
+        'filename': f'syscall_intercept-{local_syscall_intercept_commit}.tar.gz',
+        'source_urls': ['https://github.com/alpha-unito/syscall_intercept/archive/'],
+        'download_filename': f'{local_syscall_intercept_commit}.tar.gz',
+    },
+    {
+        'filename': f'capstone-{local_capstone_commit}.tar.gz',
+        'source_urls': ['https://github.com/capstone-engine/capstone/archive/'],
+        'download_filename': f'{local_capstone_commit}.tar.gz',
+    },
+]
+
+checksums = [
+    {'capio-2.0.0-alpha.1.tar.gz': '4a2d45f7265054194205c6a2281db3df7332a35cde175d6c030309e2d945d5b4'},
+    {'CAPIO-CL-2.1.0.tar.gz': 'c27a5ec3107a051a9742a823ddd79e8fb9580d288e7d7feb6c84fab6fa09a8db'},
+    {'CALF-0.3.1.tar.gz': 'b1f2f427b995ae8c8339aa1069286f77355713b602c2e5e4191180388076be9c'},
+    {f'MTCL-{local_mtcl_commit}.tar.gz': '47d0650a6319c660e69cb36f93831e412fc02487a55a2feb584e95b8ba8a3dec'},
+    {'yaml-cpp-0.9.0.tar.gz': '25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a'},
+    {'tomlplusplus-3.4.0.tar.gz': '8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155'},
+    {'jsoncons-1.8.1.tar.gz': '05657792d92f55be3e6494036c414e9d94237e3959fa46b073fdc712f4a9e56d'},
+    {
+        f'syscall_intercept-{local_syscall_intercept_commit}.tar.gz':
+        'e8aa23550208253233c06b0cffdbabef2ac45e8bdc196b302016e2576c0dd87f',
+    },
+    {
+        f'capstone-{local_capstone_commit}.tar.gz':
+        'ef6950c8276293a407fe374e99c95aa95faf25d022cc65974a52a01b79f5b4b3',
+    },
+]
+
+builddependencies = [
+    ('CMake', '3.31.11'),
+]
+
+local_syscall_intercept_dir = f'%(builddir)s/syscall_intercept-{local_syscall_intercept_commit}'
+local_capstone_dir = f'%(builddir)s/capstone-{local_capstone_commit}'
+
+# Point nested ExternalProject/FetchContent calls to pre-downloaded EasyBuild sources for offline builds
+preconfigopts = ' && '.join([
+    (
+        'sed -i'
+        ' -e "s|GIT_REPOSITORY https://github.com/alpha-unito/syscall_intercept.git'
+        f'|SOURCE_DIR \\"{local_syscall_intercept_dir}\\"|"'
+        f' -e "/GIT_TAG {local_syscall_intercept_commit}/d"'
+        ' -e "s|-DPERFORM_STYLE_CHECKS=OFF|-DPERFORM_STYLE_CHECKS=OFF -DCMAKE_INSTALL_LIBDIR=lib|"'
+        ' %(builddir)s/capio-%(version)s/capio/posix/syscall_intercept/CMakeLists.txt'
+    ),
+    (
+        'sed -i'
+        ' -e "s|GIT_REPOSITORY https://github.com/capstone-engine/capstone.git'
+        f'|SOURCE_DIR \\"{local_capstone_dir}\\"|"'
+        f' -e "/GIT_TAG {local_capstone_commit}/d"'
+        f' {local_syscall_intercept_dir}/capstone/CMakeLists.txt'
+    ),
+    (
+        'sed -i'
+        ' "s|\\${CMAKE_CURRENT_BINARY_DIR}/capstone/_deps/capstone-src/include/capstone'
+        f'|{local_capstone_dir}/include/capstone|"'
+        f' {local_syscall_intercept_dir}/CMakeLists.txt'
+    ),
+]) + ' && '
+
+configopts = ' '.join([
+    '-DCAPIO_BUILD_TESTS=OFF',
+    '-DCAPIO_LOG=OFF',
+    '-DCALF_PROTOBUF=OFF',
+    '-DFETCHCONTENT_FULLY_DISCONNECTED=ON',
+    '-DFETCHCONTENT_SOURCE_DIR_CALF=%(builddir)s/CALF-0.3.1',
+    '-DFETCHCONTENT_SOURCE_DIR_CAPIO_CL=%(builddir)s/CAPIO-CL-2.1.0',
+    f'-DFETCHCONTENT_SOURCE_DIR_MTCL=%(builddir)s/MTCL-{local_mtcl_commit}',
+    '-DFETCHCONTENT_SOURCE_DIR_YAML-CPP=%(builddir)s/yaml-cpp-yaml-cpp-0.9.0',
+    '-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=%(builddir)s/tomlplusplus-3.4.0',
+    '-DFETCHCONTENT_SOURCE_DIR_JSONCONS=%(builddir)s/jsoncons-1.8.1',
+])
+
+sanity_check_paths = {
+    'files': [
+        'bin/capio_server',
+        f'lib/libcapio_posix.{SHLIB_EXT}',
+        f'lib/libcapio_posix_fs.{SHLIB_EXT}',
+        f'lib/libsyscall_intercept.{SHLIB_EXT}',
+        'lib/libsyscall_intercept.a',
+        'include/libsyscall_intercept_hook_point.h',
+    ],
+    'dirs': ['bin', 'include', 'lib'],
+}
+
+sanity_check_commands = [
+    'capio_server --help',
+]
+
+moduleclass = 'tools'
