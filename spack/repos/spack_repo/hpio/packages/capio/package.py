@@ -75,6 +75,9 @@ class Capio(CMakePackage):
     depends_on("capstone@4.0.2", when="@1.0.0", type=("build", "run", "link"))
     depends_on("mpi", when="+mpi", type=("build", "run", "link"))
     depends_on("protobuf", when="@2.0.0-alpha.1: +log", type=("build", "link"))
+    depends_on("calf@0.3.2:", when="@master", type=("build", "link"))
+    depends_on("calf@0.3.2: +protobuf", when="@master +log", type=("build", "link"))
+    depends_on("capio-cl@2.1.1:", when="@master", type=("build", "link"))
 
     # Requirements and conflicts
     requires("platform=linux", msg="CAPIO only supports Linux")

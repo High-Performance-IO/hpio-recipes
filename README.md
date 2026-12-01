@@ -47,8 +47,8 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
    spack install capio@1.0.0
 
    # Install CAPIO-CL or CALF
-   spack install capio-cl@2.1.0
-   spack install calf@0.3.1
+   spack install capio-cl@2.1.1
+   spack install calf@0.3.2
    ```
 
    Load and verify:
@@ -97,8 +97,8 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 EasyBuild easyconfigs live under [easybuild/easyconfigs/c/](easybuild/easyconfigs/c/), structured to match `easybuilders/easybuild-easyconfigs` and ready for integration into `EESSI/software-layer`:
 
 - [CAPIO-2.0.0-alpha.1-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
-- [CAPIO-CL-2.1.0-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
-- [CALF-0.3.1-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
+- [CAPIO-CL-2.1.1-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, depends on `CALF/0.3.2`, compatible with **EESSI 2026.06**).
+- [CALF-0.3.2-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
 
 The easyconfigs pre-declare all nested `FetchContent` and `ExternalProject` dependencies in `sources` with verified SHA-256 `checksums` and configure CMake for offline EasyBuild and EESSI builds.
 
@@ -109,12 +109,12 @@ From the repository root, validate and build with EasyBuild:
 ```bash
 eb --check-style \
   easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb \
-  easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb \
-  easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+  easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb \
+  easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 
-eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
-eb --robot easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
-eb --robot easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
 
 ### Local Testing in EESSI
@@ -127,9 +127,9 @@ export EESSI_USER_INSTALL="$HOME/eessi-user"
 mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
 
-eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
-eb --robot easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
-eb --robot easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
 
 ### Verifying the Modules
@@ -141,9 +141,9 @@ module load CAPIO/2.0.0-alpha.1-gompi-2026.1
 capio_server --help
 ls -l "$EBROOTCAPIO/lib/libcapio_posix.so" "$EBROOTCAPIO/lib/libcapio_posix_fs.so"
 
-module load CAPIO-CL/2.1.0-GCCcore-15.2.0
-ls -l "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a"
+module load CAPIO-CL/2.1.1-GCCcore-15.2.0
+ls -l "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a" "$EBROOTCAPIOMINCL/include/capiocl.hpp"
 
-module load CALF/0.3.1-GCCcore-15.2.0
-ls -l "$EBROOTCALF/include/calf/StlLogger.h"
+module load CALF/0.3.2-GCCcore-15.2.0
+ls -l "$EBROOTCALF/include/calf/StlLogger.h" "$EBROOTCALF/lib/cmake/CALF/CALFConfig.cmake"
 ```

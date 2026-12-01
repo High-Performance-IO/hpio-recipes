@@ -1,7 +1,7 @@
 easyblock = 'CMakeMake'
 
 name = 'CAPIO-CL'
-version = '2.1.0'
+version = '2.1.1'
 
 homepage = 'https://capio.hpc4ai.it/docs/coord-language/'
 description = """CAPIO-CL (Cross-Application Programmable I/O Coordination Language) enables users
@@ -18,11 +18,6 @@ sources = [
         'download_filename': 'v%(version)s.tar.gz',
     },
     {
-        'filename': 'CALF-0.3.1.tar.gz',
-        'source_urls': ['https://github.com/High-Performance-IO/calf/archive/refs/tags/'],
-        'download_filename': 'v0.3.1.tar.gz',
-    },
-    {
         'filename': 'tomlplusplus-3.4.0.tar.gz',
         'source_urls': ['https://github.com/marzer/tomlplusplus/archive/refs/tags/'],
         'download_filename': 'v3.4.0.tar.gz',
@@ -35,8 +30,7 @@ sources = [
 ]
 
 checksums = [
-    {'CAPIO-CL-2.1.0.tar.gz': 'c27a5ec3107a051a9742a823ddd79e8fb9580d288e7d7feb6c84fab6fa09a8db'},
-    {'CALF-0.3.1.tar.gz': 'b1f2f427b995ae8c8339aa1069286f77355713b602c2e5e4191180388076be9c'},
+    {'CAPIO-CL-2.1.1.tar.gz': '414b324898d348047eef41765f9a4bfbaaf880436cbcfcfbf8fdaaa1358c29bb'},
     {'tomlplusplus-3.4.0.tar.gz': '8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155'},
     {'jsoncons-1.8.1.tar.gz': '05657792d92f55be3e6494036c414e9d94237e3959fa46b073fdc712f4a9e56d'},
 ]
@@ -45,20 +39,28 @@ builddependencies = [
     ('CMake', '3.31.11'),
 ]
 
+dependencies = [
+    ('CALF', '0.3.2'),
+]
+
 configopts = ' '.join([
     '-DCMAKE_INSTALL_LIBDIR=lib',
     '-DCAPIO_CL_BUILD_TESTS=OFF',
     '-DBUILD_PYTHON_BINDINGS=OFF',
     '-DCALF_PROTOBUF=OFF',
+    '-DCAPIO_CL_INSTALL=ON',
     '-DFETCHCONTENT_FULLY_DISCONNECTED=ON',
-    '-DFETCHCONTENT_SOURCE_DIR_CALF=%(builddir)s/CALF-0.3.1',
     '-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=%(builddir)s/tomlplusplus-3.4.0',
     '-DFETCHCONTENT_SOURCE_DIR_JSONCONS=%(builddir)s/jsoncons-1.8.1',
 ])
 
 sanity_check_paths = {
-    'files': ['lib/liblibcapio_cl.a'],
-    'dirs': ['lib'],
+    'files': [
+        'lib/liblibcapio_cl.a',
+        'include/capiocl.hpp',
+        'lib/cmake/CAPIO-CL/CAPIO-CLConfig.cmake',
+    ],
+    'dirs': ['include/capiocl', 'lib', 'lib/cmake/CAPIO-CL'],
 }
 
 moduleclass = 'lib'

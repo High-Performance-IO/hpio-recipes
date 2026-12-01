@@ -64,18 +64,18 @@ jobs:
           spack spec capio@2.0.0-alpha.1
           spack spec capio@2.0.0-alpha.1 ~mpi
           spack spec capio@2.0.0-alpha.1 +log
-          spack spec capio-cl@2.1.0
-          spack spec capio-cl@2.1.0 +protobuf
-          spack spec calf@0.3.1
-          spack spec calf@0.3.1 +protobuf
+          spack spec capio-cl@2.1.1
+          spack spec capio-cl@2.1.1 +protobuf
+          spack spec calf@0.3.2
+          spack spec calf@0.3.2 +protobuf
 
       - name: Install CAPIO, CAPIO-CL, and CALF with Spack
         shell: spack-bash {0}
         run: |
           spack install --fail-fast capio@2.0.0-alpha.1
           spack install --fail-fast capio@2.0.0-alpha.1 ~mpi
-          spack install --fail-fast capio-cl@2.1.0
-          spack install --fail-fast calf@0.3.1
+          spack install --fail-fast capio-cl@2.1.1
+          spack install --fail-fast calf@0.3.2
 
       - name: Verify Spack installation
         shell: spack-bash {0}
@@ -85,10 +85,13 @@ jobs:
           CAPIO_PREFIX=$(spack location -i capio@2.0.0-alpha.1 +mpi)
           test -f "$CAPIO_PREFIX/lib/libcapio_posix.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix.so"
           test -f "$CAPIO_PREFIX/lib/libcapio_posix_fs.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix_fs.so"
-          CAPIO_CL_PREFIX=$(spack location -i capio-cl@2.1.0)
+          CAPIO_CL_PREFIX=$(spack location -i capio-cl@2.1.1)
           test -f "$CAPIO_CL_PREFIX/lib/liblibcapio_cl.a" -o -f "$CAPIO_CL_PREFIX/lib64/liblibcapio_cl.a"
-          CALF_PREFIX=$(spack location -i calf@0.3.1)
+          test -f "$CAPIO_CL_PREFIX/include/capiocl.hpp"
+          test -f "$CAPIO_CL_PREFIX/lib/cmake/CAPIO-CL/CAPIO-CLConfig.cmake" -o -f "$CAPIO_CL_PREFIX/lib64/cmake/CAPIO-CL/CAPIO-CLConfig.cmake"
+          CALF_PREFIX=$(spack location -i calf@0.3.2)
           test -f "$CALF_PREFIX/include/calf/StlLogger.h"
+          test -f "$CALF_PREFIX/lib/cmake/CALF/CALFConfig.cmake" -o -f "$CALF_PREFIX/lib64/cmake/CALF/CALFConfig.cmake"
 
   eessi:
     name: EESSI ${{ matrix.target.eessi_version }} - ${{ matrix.target.name }} (${{ matrix.os }})
@@ -105,12 +108,12 @@ jobs:
             easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
           - name: CAPIO-CL
             eessi_version: '2026.06'
-            module_name: CAPIO-CL/2.1.0-GCCcore-15.2.0
-            easyconfig: easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
+            module_name: CAPIO-CL/2.1.1-GCCcore-15.2.0
+            easyconfig: easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
           - name: CALF
             eessi_version: '2026.06'
-            module_name: CALF/0.3.1-GCCcore-15.2.0
-            easyconfig: easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+            module_name: CALF/0.3.2-GCCcore-15.2.0
+            easyconfig: easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -131,13 +134,13 @@ jobs:
           module load EESSI-extend
           eb --version
           eb --show-config
-          eb --robot --dry-run "${{ matrix.target.easyconfig }}"
+          eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" --dry-run "${{ matrix.target.easyconfig }}"
 
       - name: Build and install with EasyBuild
         shell: bash
         run: |
           module load EESSI-extend
-          eb --robot "${{ matrix.target.easyconfig }}"
+          eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" "${{ matrix.target.easyconfig }}"
 
       - name: Verify EESSI installation
         shell: bash
@@ -150,6 +153,9 @@ jobs:
             test -f "$EBROOTCAPIO/lib/libcapio_posix_fs.so"
           elif [ "${{ matrix.target.name }}" = "CAPIO-CL" ]; then
             test -f "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a"
+            test -f "$EBROOTCAPIOMINCL/include/capiocl.hpp"
+            test -f "$EBROOTCAPIOMINCL/lib/cmake/CAPIO-CL/CAPIO-CLConfig.cmake"
           else
             test -f "$EBROOTCALF/include/calf/StlLogger.h"
+            test -f "$EBROOTCALF/lib/cmake/CALF/CALFConfig.cmake"
           fi

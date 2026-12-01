@@ -14,7 +14,7 @@ class CapioCl(CMakePackage):
     """
 
     homepage = "https://capio.hpc4ai.it/docs/coord-language/"
-    url = "https://github.com/High-Performance-IO/CAPIO-CL/archive/refs/tags/v2.1.0.tar.gz"
+    url = "https://github.com/High-Performance-IO/CAPIO-CL/archive/refs/tags/v2.1.1.tar.gz"
     git = "https://github.com/High-Performance-IO/CAPIO-CL.git"
 
     maintainers("marcoSanti", "GlassOfWhiskey")
@@ -24,6 +24,10 @@ class CapioCl(CMakePackage):
     version("main", branch="main")
 
     # Releases
+    version(
+        "2.1.1",
+        sha256="414b324898d348047eef41765f9a4bfbaaf880436cbcfcfbf8fdaaa1358c29bb",
+    )
     version(
         "2.1.0",
         sha256="c27a5ec3107a051a9742a823ddd79e8fb9580d288e7d7feb6c84fab6fa09a8db",
@@ -50,6 +54,10 @@ class CapioCl(CMakePackage):
     depends_on("cxx", type="build")
     depends_on("cmake@3.15:", type="build")
     depends_on("git", type="build")
+    depends_on("calf@0.3.2:", when="@2.1.1:", type=("build", "link"))
+    depends_on("calf@0.3.2: +protobuf", when="@2.1.1: +protobuf", type=("build", "link"))
+    depends_on("calf@0.3.2:", when="@main", type=("build", "link"))
+    depends_on("calf@0.3.2: +protobuf", when="@main +protobuf", type=("build", "link"))
     depends_on("curl", when="+tests", type=("build", "link"))
     depends_on("python@3.10:", when="+python", type=("build", "run", "link"))
     depends_on("protobuf", when="+protobuf", type=("build", "link"))
@@ -61,8 +69,11 @@ class CapioCl(CMakePackage):
         )
 
     def cmake_args(self) -> List[str]:
-        return [
+        args = [
             self.define_from_variant("CAPIO_CL_BUILD_TESTS", "tests"),
             self.define_from_variant("BUILD_PYTHON_BINDINGS", "python"),
             self.define_from_variant("CALF_PROTOBUF", "protobuf"),
         ]
+        if self.spec.satisfies("@2.1.1:") or self.spec.satisfies("@main"):
+            args.append(self.define("CAPIO_CL_INSTALL", True))
+        return args

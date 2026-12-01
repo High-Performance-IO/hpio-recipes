@@ -36,5 +36,5 @@ jobs:
           eb --version
           eb --check-style \
             easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb \
-            easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb \
-            easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+            easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb \
+            easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
