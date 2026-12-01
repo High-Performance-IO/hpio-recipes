@@ -8,7 +8,7 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 .
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                            # CI pipeline testing Spack & EESSI builds
+│       └── ci.yml                            # CI pipeline testing Spack, EasyBuild & EESSI builds
 ├── spack-repo-index.yaml                     # Spack repository index (Package API v2.2)
 ├── spack/
 │   └── repos/
@@ -19,11 +19,10 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 │                   └── capio/
 │                       └── package.py
 └── easybuild/
-    ├── README.md                             # EESSI integration & testing guide
+    ├── README.md                             # EasyBuild & EESSI integration and testing guide
     └── easyconfigs/
         └── c/
             └── CAPIO/
-                ├── CAPIO-2.0.0-alpha.1-gompi-2025b.eb
                 └── CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
 ```
 
@@ -94,15 +93,22 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
 ## EasyBuild / EESSI
 
-EasyBuild easyconfigs for EESSI `2025.06` (`gompi/2025b`) and `2026.06` (`gompi/2026.1`) live under [easybuild/easyconfigs/c/CAPIO/](easybuild/easyconfigs/c/CAPIO/).
+The EasyBuild easyconfig (`gompi/2026.1`, targeting EESSI `2026.06`) lives under [easybuild/easyconfigs/c/CAPIO/](easybuild/easyconfigs/c/CAPIO/).
 
-Quick local build inside an initialized EESSI environment (from the repository root):
+Quick local check/build with EasyBuild:
+
+```bash
+eb --check-style easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+```
+
+Or inside an initialized EESSI `2026.06` environment (from the repository root):
 
 ```bash
 export EESSI_USER_INSTALL="$HOME/eessi-user"
 mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
-eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2025b.eb
+eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
 ```
 
-See [easybuild/README.md](easybuild/README.md) for complete local testing instructions and steps to submit PRs to `easybuilders/easybuild-easyconfigs` and `EESSI/software-layer`.
+See [easybuild/README.md](easybuild/README.md) for complete EasyBuild & EESSI testing instructions and steps to submit PRs to `easybuilders/easybuild-easyconfigs` and `EESSI/software-layer`.
