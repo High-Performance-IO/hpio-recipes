@@ -1,30 +1,6 @@
 # CAPIO Packaging Repository (Spack & EasyBuild / EESSI)
 
-This repository stores the [Spack](https://spack.readthedocs.io/) package repository and [EasyBuild](https://docs.easybuild.io/) / [EESSI](https://www.eessi.io/) recipes for **CAPIO** (`High-Performance-IO/capio`), maintained by the High-Performance IO organization.
-
-## Repository Layout
-
-```text
-.
-├── .github/
-│   └── workflows/
-│       └── ci.yml                            # CI pipeline testing Spack, EasyBuild & EESSI builds
-├── spack-repo-index.yaml                     # Spack repository index (Package API v2.2)
-├── spack/
-│   └── repos/
-│       └── spack_repo/
-│           └── hpio/
-│               ├── repo.yaml
-│               └── packages/
-│                   └── capio/
-│                       └── package.py
-└── easybuild/
-    ├── README.md                             # EasyBuild & EESSI integration and testing guide
-    └── easyconfigs/
-        └── c/
-            └── CAPIO/
-                └── CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
-```
+This repository stores the [Spack](https://spack.readthedocs.io/) package repository and [EasyBuild](https://docs.easybuild.io/) / [EESSI](https://www.eessi.io/) recipes for **CAPIO** (`High-Performance-IO/capio`), **CAPIO-CL** (`High-Performance-IO/CAPIO-CL`), and **CALF** (`High-Performance-IO/calf`), maintained by the High-Performance IO organization.
 
 ---
 
@@ -55,7 +31,7 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
    [+] builtin    v2.2    ~/.spack/package_repos/.../repos/spack_repo/builtin
    ```
 
-3. **Install and load CAPIO**
+3. **Install and load CAPIO, CAPIO-CL, or CALF**
    ```bash
    # Install the latest CAPIO v2 pre-release (2.0.0-alpha.1, default)
    spack install capio@2.0.0-alpha.1
@@ -69,6 +45,10 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
    # Or install the development branch / legacy 1.0.0 release
    spack install capio@master
    spack install capio@1.0.0
+
+   # Install CAPIO-CL or CALF
+   spack install capio-cl@2.1.0
+   spack install calf@0.3.1
    ```
 
    Load and verify:
@@ -77,7 +57,9 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
    capio_server --help
    ```
 
-### Available Spack Variants (`2.0.0-alpha.1+`)
+### Available Spack Variants
+
+#### `capio` (`2.0.0-alpha.1+`)
 
 | Variant         | Default   | Description                                                           |
 |-----------------|-----------|-----------------------------------------------------------------------|
@@ -89,26 +71,98 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 | `log`           | `False`   | Enable CAPIO logger (requires `build_type=Debug`)                     |
 | `tests`         | `False`   | Build CAPIO test suite                                                |
 
+#### `capio-cl` (`2.0.3+`)
+
+| Variant      | Default   | Description                                                           |
+|--------------|-----------|-----------------------------------------------------------------------|
+| `build_type` | `Release` | CMake build type (`Debug`, `Release`, `RelWithDebInfo`, `MinSizeRel`) |
+| `tests`      | `False`   | Build CAPIO-CL test suite                                             |
+| `python`     | `False`   | Build Python bindings for CAPIO-CL                                    |
+| `protobuf`   | `False`   | Enable Google Protobuf logging component in CALF                      |
+
+#### `calf` (`0.3.0+`)
+
+| Variant      | Default   | Description                                                           |
+|--------------|-----------|-----------------------------------------------------------------------|
+| `build_type` | `Release` | CMake build type (`Debug`, `Release`, `RelWithDebInfo`, `MinSizeRel`) |
+| `log`        | `True`    | Enable CALF logging globally by default                               |
+| `protobuf`   | `False`   | Enable Google Protobuf C++ logging component                          |
+| `tests`      | `False`   | Enable CALF unit tests                                                |
+| `python`     | `False`   | Build Python bindings for CALF                                        |
+
 ---
 
-## EasyBuild / EESSI
+## EasyBuild & EESSI
 
-The EasyBuild easyconfig (`gompi/2026.1`, targeting EESSI `2026.06`) lives under [easybuild/easyconfigs/c/CAPIO/](easybuild/easyconfigs/c/CAPIO/).
+EasyBuild easyconfigs live under [easybuild/easyconfigs/c/](easybuild/easyconfigs/c/), structured to match `easybuilders/easybuild-easyconfigs` and ready for integration into `EESSI/software-layer`:
 
-Quick local check/build with EasyBuild:
+- [CAPIO-2.0.0-alpha.1-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
+- [CAPIO-CL-2.1.0-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
+- [CALF-0.3.1-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
+
+The easyconfigs pre-declare all nested `FetchContent` and `ExternalProject` dependencies in `sources` with verified SHA-256 `checksums` and configure CMake for offline EasyBuild and EESSI builds.
+
+### Local Testing with EasyBuild
+
+From the repository root, validate and build with EasyBuild:
 
 ```bash
-eb --check-style easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --check-style \
+  easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb \
+  easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb \
+  easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
+
 eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
+eb --robot easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
 ```
 
-Or inside an initialized EESSI `2026.06` environment (from the repository root):
+### Local Testing in EESSI
+
+From the repository root, initialize EESSI (`2026.06`), load `EESSI-extend`, and build with EasyBuild:
 
 ```bash
+source /cvmfs/software.eessi.io/versions/2026.06/init/bash
 export EESSI_USER_INSTALL="$HOME/eessi-user"
 mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
+
 eb --robot easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
+eb --robot easybuild/easyconfigs/c/CALF/CALF-0.3.1-GCCcore-15.2.0.eb
 ```
 
-See [easybuild/README.md](easybuild/README.md) for complete EasyBuild & EESSI testing instructions and steps to submit PRs to `easybuilders/easybuild-easyconfigs` and `EESSI/software-layer`.
+### Verifying the Modules
+
+After building with either EasyBuild or EESSI, load and verify the modules:
+
+```bash
+module load CAPIO/2.0.0-alpha.1-gompi-2026.1
+capio_server --help
+ls -l "$EBROOTCAPIO/lib/libcapio_posix.so" "$EBROOTCAPIO/lib/libcapio_posix_fs.so"
+
+module load CAPIO-CL/2.1.0-GCCcore-15.2.0
+ls -l "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a"
+
+module load CALF/0.3.1-GCCcore-15.2.0
+ls -l "$EBROOTCALF/include/calf/StlLogger.h"
+```
+
+### Contributing to EasyBuild & EESSI
+
+1. **Contribute the easyconfigs to `easybuilders/easybuild-easyconfigs`**:
+   Copy the `.eb` files into `easybuild/easyconfigs/c/<package>/` in a fork of `easybuilders/easybuild-easyconfigs`, run `eb --check-style`, and open a Pull Request.
+
+2. **Add CAPIO, CAPIO-CL, and CALF to `EESSI/software-layer`**:
+   - For **EESSI 2026.06** (note: `riscv64` support in CAPIO is still in progress, so use the `no_riscv` easystack for `CAPIO`), add the entries to `easystacks/software.eessi.io/2026.06/no_riscv/eessi-2026.06-eb-5.4.2-2026.1.yml` (and `easystacks/software.eessi.io/2026.06/eessi-2026.06-eb-5.4.2-2026.1.yml` for `CAPIO-CL` and `CALF`):
+     ```yaml
+     - CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+     - CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
+     - CALF-0.3.1-GCCcore-15.2.0.eb
+     ```
+   - If opening the `EESSI/software-layer` PR before the easyconfig is included in a released EasyBuild version, attach `from-commit`:
+     ```yaml
+     - CAPIO-2.0.0-alpha.1-gompi-2026.1.eb:
+         options:
+           from-commit: <easybuild-easyconfigs-commit>
+     ```

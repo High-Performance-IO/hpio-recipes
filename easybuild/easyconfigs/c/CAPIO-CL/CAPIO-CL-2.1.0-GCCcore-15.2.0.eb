@@ -1,0 +1,64 @@
+easyblock = 'CMakeMake'
+
+name = 'CAPIO-CL'
+version = '2.1.0'
+
+homepage = 'https://capio.hpc4ai.it/docs/coord-language/'
+description = """CAPIO-CL (Cross-Application Programmable I/O Coordination Language) enables users
+to annotate file-based workflow data dependencies with synchronization semantics for files and
+directories."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+sources = [
+    {
+        'filename': '%(name)s-%(version)s.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/CAPIO-CL/archive/refs/tags/'],
+        'download_filename': 'v%(version)s.tar.gz',
+    },
+    {
+        'filename': 'CALF-0.3.1.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/calf/archive/refs/tags/'],
+        'download_filename': 'v0.3.1.tar.gz',
+    },
+    {
+        'filename': 'tomlplusplus-3.4.0.tar.gz',
+        'source_urls': ['https://github.com/marzer/tomlplusplus/archive/refs/tags/'],
+        'download_filename': 'v3.4.0.tar.gz',
+    },
+    {
+        'filename': 'jsoncons-1.8.1.tar.gz',
+        'source_urls': ['https://github.com/danielaparker/jsoncons/archive/refs/tags/'],
+        'download_filename': 'v1.8.1.tar.gz',
+    },
+]
+
+checksums = [
+    {'CAPIO-CL-2.1.0.tar.gz': 'c27a5ec3107a051a9742a823ddd79e8fb9580d288e7d7feb6c84fab6fa09a8db'},
+    {'CALF-0.3.1.tar.gz': 'b1f2f427b995ae8c8339aa1069286f77355713b602c2e5e4191180388076be9c'},
+    {'tomlplusplus-3.4.0.tar.gz': '8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155'},
+    {'jsoncons-1.8.1.tar.gz': '05657792d92f55be3e6494036c414e9d94237e3959fa46b073fdc712f4a9e56d'},
+]
+
+builddependencies = [
+    ('CMake', '3.31.11'),
+]
+
+configopts = ' '.join([
+    '-DCMAKE_INSTALL_LIBDIR=lib',
+    '-DCAPIO_CL_BUILD_TESTS=OFF',
+    '-DBUILD_PYTHON_BINDINGS=OFF',
+    '-DCALF_PROTOBUF=OFF',
+    '-DFETCHCONTENT_FULLY_DISCONNECTED=ON',
+    '-DFETCHCONTENT_SOURCE_DIR_CALF=%(builddir)s/CALF-0.3.1',
+    '-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=%(builddir)s/tomlplusplus-3.4.0',
+    '-DFETCHCONTENT_SOURCE_DIR_JSONCONS=%(builddir)s/jsoncons-1.8.1',
+])
+
+sanity_check_paths = {
+    'files': ['lib/liblibcapio_cl.a'],
+    'dirs': ['lib'],
+}
+
+moduleclass = 'lib'

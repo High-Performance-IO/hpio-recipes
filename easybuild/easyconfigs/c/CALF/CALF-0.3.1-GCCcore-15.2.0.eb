@@ -1,0 +1,49 @@
+easyblock = 'CMakeMake'
+
+name = 'CALF'
+version = '0.3.1'
+
+homepage = 'https://github.com/High-Performance-IO/calf'
+description = """CALF (CAPIO Logging Facility) is a structured, header-only C++17 logging library
+for the CAPIO ecosystem supporting Perfetto (Protobuf) and JSON trace formats."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+sources = [
+    {
+        'filename': '%(name)s-%(version)s.tar.gz',
+        'source_urls': ['https://github.com/High-Performance-IO/calf/archive/refs/tags/'],
+        'download_filename': 'v%(version)s.tar.gz',
+    },
+]
+
+checksums = [
+    {'CALF-0.3.1.tar.gz': 'b1f2f427b995ae8c8339aa1069286f77355713b602c2e5e4191180388076be9c'},
+]
+
+builddependencies = [
+    ('CMake', '3.31.11'),
+]
+
+configopts = ' '.join([
+    '-DCALF_LOG=ON',
+    '-DCALF_TESTS=OFF',
+    '-DCALF_BUILD_PYTHON_BINDINGS=OFF',
+    '-DCALF_PROTOBUF=OFF',
+    '-DCALF_PROTOBUF_FETCH=OFF',
+])
+
+# CALF is header-only and defines no CMake install target when Python bindings are disabled
+install_cmd = 'mkdir -p %(installdir)s/include && cp -r %(builddir)s/CALF-%(version)s/calf %(installdir)s/include/'
+
+sanity_check_paths = {
+    'files': [
+        'include/calf/StdOutLogger.h',
+        'include/calf/StlLogger.h',
+        'include/calf/SyscallLogger.h',
+    ],
+    'dirs': ['include/calf'],
+}
+
+moduleclass = 'lib'
