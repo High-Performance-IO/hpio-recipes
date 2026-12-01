@@ -147,22 +147,3 @@ ls -l "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a"
 module load CALF/0.3.1-GCCcore-15.2.0
 ls -l "$EBROOTCALF/include/calf/StlLogger.h"
 ```
-
-### Contributing to EasyBuild & EESSI
-
-1. **Contribute the easyconfigs to `easybuilders/easybuild-easyconfigs`**:
-   Copy the `.eb` files into `easybuild/easyconfigs/c/<package>/` in a fork of `easybuilders/easybuild-easyconfigs`, run `eb --check-style`, and open a Pull Request.
-
-2. **Add CAPIO, CAPIO-CL, and CALF to `EESSI/software-layer`**:
-   - For **EESSI 2026.06** (note: `riscv64` support in CAPIO is still in progress, so use the `no_riscv` easystack for `CAPIO`), add the entries to `easystacks/software.eessi.io/2026.06/no_riscv/eessi-2026.06-eb-5.4.2-2026.1.yml` (and `easystacks/software.eessi.io/2026.06/eessi-2026.06-eb-5.4.2-2026.1.yml` for `CAPIO-CL` and `CALF`):
-     ```yaml
-     - CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
-     - CAPIO-CL-2.1.0-GCCcore-15.2.0.eb
-     - CALF-0.3.1-GCCcore-15.2.0.eb
-     ```
-   - If opening the `EESSI/software-layer` PR before the easyconfig is included in a released EasyBuild version, attach `from-commit`:
-     ```yaml
-     - CAPIO-2.0.0-alpha.1-gompi-2026.1.eb:
-         options:
-           from-commit: <easybuild-easyconfigs-commit>
-     ```
