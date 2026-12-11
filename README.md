@@ -33,14 +33,14 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
 3. **Install and load CAPIO, CAPIO-CL, or CALF**
    ```bash
-   # Install the latest CAPIO v2 pre-release (2.0.0-alpha.1, default)
-   spack install capio@2.0.0-alpha.1
+   # Install the latest CAPIO release (2.0.0, default)
+   spack install capio@2.0.0
 
    # Or install without MPI (MTCL / single-node mode)
-   spack install capio@2.0.0-alpha.1 ~mpi
+   spack install capio@2.0.0 ~mpi
 
    # Or enable debug logging (automatically selects build_type=Debug)
-   spack install capio@2.0.0-alpha.1 +log
+   spack install capio@2.0.0 +log
 
    # Or install the development branch / legacy 1.0.0 release
    spack install capio@master
@@ -59,7 +59,7 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
 ### Available Spack Variants
 
-#### `capio` (`2.0.0-alpha.1+`)
+#### `capio` (`2.0.0+`)
 
 | Variant         | Default   | Description                                                           |
 |-----------------|-----------|-----------------------------------------------------------------------|
@@ -96,7 +96,7 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
 EasyBuild easyconfigs live under [easybuild/easyconfigs/c/](easybuild/easyconfigs/c/), structured to match `easybuilders/easybuild-easyconfigs` and ready for integration into `EESSI/software-layer`:
 
-- [CAPIO-2.0.0-alpha.1-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
+- [CAPIO-2.0.0-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
 - [CAPIO-CL-2.1.1-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, depends on `CALF/0.3.2`, compatible with **EESSI 2026.06**).
 - [CALF-0.3.2-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
 
@@ -108,11 +108,11 @@ From the repository root, validate and build with EasyBuild:
 
 ```bash
 eb --check-style \
-  easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb \
+  easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb \
   easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb \
   easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 
-eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
@@ -127,7 +127,7 @@ export EESSI_USER_INSTALL="$HOME/eessi-user"
 mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
 
-eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
@@ -137,7 +137,7 @@ eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/C
 After building with either EasyBuild or EESSI, load and verify the modules:
 
 ```bash
-module load CAPIO/2.0.0-alpha.1-gompi-2026.1
+module load CAPIO/2.0.0-gompi-2026.1
 capio_server --help
 ls -l "$EBROOTCAPIO/lib/libcapio_posix.so" "$EBROOTCAPIO/lib/libcapio_posix_fs.so"
 

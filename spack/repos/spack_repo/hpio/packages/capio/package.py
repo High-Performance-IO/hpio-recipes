@@ -16,7 +16,7 @@ class Capio(CMakePackage):
     """
 
     homepage = "https://capio.hpc4ai.it"
-    url = "https://github.com/High-Performance-IO/capio/archive/refs/tags/2.0.0-alpha.1.tar.gz"
+    url = "https://github.com/High-Performance-IO/capio/archive/refs/tags/2.0.0.tar.gz"
     git = "https://github.com/High-Performance-IO/capio.git"
 
     maintainers("marcoSanti", "GlassOfWhiskey")
@@ -25,13 +25,11 @@ class Capio(CMakePackage):
     # Branches
     version("master", branch="master")
 
-    # Pre-releases
-    version(
-        "2.0.0-alpha.1",
-        sha256="4a2d45f7265054194205c6a2281db3df7332a35cde175d6c030309e2d945d5b4",
-    )
-
     # Releases
+    version(
+        "2.0.0",
+        sha256="8af9ad216fdbccb27b30548504a6fb0f470b4ffaaa844d7ed0e8b0efd3f23bb8",
+    )
     version(
         "1.0.0",
         sha256="b0d7378577b2d06e432ffb09fe7cbb5f7c579626feab2cf9de56bf22a5d13303",
@@ -48,13 +46,13 @@ class Capio(CMakePackage):
     variant(
         "server",
         default=True,
-        when="@2.0.0-alpha.1:",
+        when="@2.0.0:",
         description="Build CAPIO server component",
     )
     variant(
         "posix",
         default=True,
-        when="@2.0.0-alpha.1:",
+        when="@2.0.0:",
         description="Build CAPIO POSIX client component",
     )
     variant(
@@ -62,7 +60,7 @@ class Capio(CMakePackage):
         default="full",
         values=("full", "fast", "none"),
         multi=False,
-        when="@2.0.0-alpha.1:",
+        when="@2.0.0:",
         description="Memory checks for CapioFile buffers",
     )
 
@@ -74,10 +72,10 @@ class Capio(CMakePackage):
     depends_on("pkgconfig", type="build", when="@1.0.0")
     depends_on("capstone@4.0.2", when="@1.0.0", type=("build", "run", "link"))
     depends_on("mpi", when="+mpi", type=("build", "run", "link"))
-    depends_on("protobuf", when="@2.0.0-alpha.1: +log", type=("build", "link"))
-    depends_on("calf@0.3.2:", when="@master", type=("build", "link"))
-    depends_on("calf@0.3.2: +protobuf", when="@master +log", type=("build", "link"))
-    depends_on("capio-cl@2.1.1:", when="@master", type=("build", "link"))
+    depends_on("protobuf", when="@2.0.0: +log", type=("build", "link"))
+    depends_on("calf@0.3.2:", when="@2.0.0:", type=("build", "link"))
+    depends_on("calf@0.3.2: +protobuf", when="@2.0.0: +log", type=("build", "link"))
+    depends_on("capio-cl@2.2.0:", when="@2.0.0:", type=("build", "link"))
 
     # Requirements and conflicts
     requires("platform=linux", msg="CAPIO only supports Linux")
@@ -102,7 +100,7 @@ class Capio(CMakePackage):
             self.define_from_variant("CAPIO_BUILD_TESTS", "tests"),
         ]
 
-        if self.spec.satisfies("@2.0.0-alpha.1:"):
+        if self.spec.satisfies("@2.0.0:"):
             args.extend(
                 [
                     self.define_from_variant("CAPIO_BUILD_SERVER", "server"),

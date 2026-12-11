@@ -61,9 +61,9 @@ jobs:
           assert os.path.isfile(os.path.join(paths[0], "repo.yaml"))
           '
           spack audit packages capio capio-cl calf
-          spack spec capio@2.0.0-alpha.1
-          spack spec capio@2.0.0-alpha.1 ~mpi
-          spack spec capio@2.0.0-alpha.1 +log
+          spack spec capio@2.0.0
+          spack spec capio@2.0.0 ~mpi
+          spack spec capio@2.0.0 +log
           spack spec capio-cl@2.1.1
           spack spec capio-cl@2.1.1 +protobuf
           spack spec calf@0.3.2
@@ -72,17 +72,17 @@ jobs:
       - name: Install CAPIO, CAPIO-CL, and CALF with Spack
         shell: spack-bash {0}
         run: |
-          spack install --fail-fast capio@2.0.0-alpha.1
-          spack install --fail-fast capio@2.0.0-alpha.1 ~mpi
+          spack install --fail-fast capio@2.0.0
+          spack install --fail-fast capio@2.0.0 ~mpi
           spack install --fail-fast capio-cl@2.1.1
           spack install --fail-fast calf@0.3.2
 
       - name: Verify Spack installation
         shell: spack-bash {0}
         run: |
-          spack load capio@2.0.0-alpha.1 +mpi
+          spack load capio@2.0.0 +mpi
           capio_server --help
-          CAPIO_PREFIX=$(spack location -i capio@2.0.0-alpha.1 +mpi)
+          CAPIO_PREFIX=$(spack location -i capio@2.0.0 +mpi)
           test -f "$CAPIO_PREFIX/lib/libcapio_posix.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix.so"
           test -f "$CAPIO_PREFIX/lib/libcapio_posix_fs.so" -o -f "$CAPIO_PREFIX/lib64/libcapio_posix_fs.so"
           CAPIO_CL_PREFIX=$(spack location -i capio-cl@2.1.1)
@@ -104,8 +104,8 @@ jobs:
         target:
           - name: CAPIO
             eessi_version: '2026.06'
-            module_name: CAPIO/2.0.0-alpha.1-gompi-2026.1
-            easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-alpha.1-gompi-2026.1.eb
+            module_name: CAPIO/2.0.0-gompi-2026.1
+            easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
           - name: CAPIO-CL
             eessi_version: '2026.06'
             module_name: CAPIO-CL/2.1.1-GCCcore-15.2.0

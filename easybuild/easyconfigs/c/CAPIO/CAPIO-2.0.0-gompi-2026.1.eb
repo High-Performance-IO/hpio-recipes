@@ -1,7 +1,7 @@
 easyblock = 'CMakeMake'
 
 name = 'CAPIO'
-version = '2.0.0-alpha.1'
+version = '2.0.0'
 
 homepage = 'https://capio.hpc4ai.it'
 description = """CAPIO (Cross-Application Programmable I/O) is a middleware aimed at injecting
@@ -21,14 +21,14 @@ sources = [
         'download_filename': '%(version)s.tar.gz',
     },
     {
-        'filename': 'CAPIO-CL-2.1.0.tar.gz',
+        'filename': 'CAPIO-CL-2.2.0.tar.gz',
         'source_urls': ['https://github.com/High-Performance-IO/CAPIO-CL/archive/refs/tags/'],
-        'download_filename': 'v2.1.0.tar.gz',
+        'download_filename': 'v2.2.0.tar.gz',
     },
     {
-        'filename': 'CALF-0.3.1.tar.gz',
+        'filename': 'CALF-0.3.2.tar.gz',
         'source_urls': ['https://github.com/High-Performance-IO/calf/archive/refs/tags/'],
-        'download_filename': 'v0.3.1.tar.gz',
+        'download_filename': 'v0.3.2.tar.gz',
     },
     {
         'filename': f'MTCL-{local_mtcl_commit}.tar.gz',
@@ -63,9 +63,9 @@ sources = [
 ]
 
 checksums = [
-    {'capio-2.0.0-alpha.1.tar.gz': '4a2d45f7265054194205c6a2281db3df7332a35cde175d6c030309e2d945d5b4'},
-    {'CAPIO-CL-2.1.0.tar.gz': 'c27a5ec3107a051a9742a823ddd79e8fb9580d288e7d7feb6c84fab6fa09a8db'},
-    {'CALF-0.3.1.tar.gz': 'b1f2f427b995ae8c8339aa1069286f77355713b602c2e5e4191180388076be9c'},
+    {'capio-2.0.0.tar.gz': '8af9ad216fdbccb27b30548504a6fb0f470b4ffaaa844d7ed0e8b0efd3f23bb8'},
+    {'CAPIO-CL-2.2.0.tar.gz': '3d2b6080080f67d05b5be1261b49b7dd9db4381d91da7901dbf3c45376f71a68'},
+    {'CALF-0.3.2.tar.gz': 'cd106d0f15571536613b3d10210e878a3869073f38a6f58af2b60c5c3ebc1de7'},
     {f'MTCL-{local_mtcl_commit}.tar.gz': '47d0650a6319c660e69cb36f93831e412fc02487a55a2feb584e95b8ba8a3dec'},
     {'yaml-cpp-0.9.0.tar.gz': '25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a'},
     {'tomlplusplus-3.4.0.tar.gz': '8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155'},
@@ -117,8 +117,8 @@ configopts = ' '.join([
     '-DCAPIO_LOG=OFF',
     '-DCALF_PROTOBUF=OFF',
     '-DFETCHCONTENT_FULLY_DISCONNECTED=ON',
-    '-DFETCHCONTENT_SOURCE_DIR_CALF=%(builddir)s/CALF-0.3.1',
-    '-DFETCHCONTENT_SOURCE_DIR_CAPIO_CL=%(builddir)s/CAPIO-CL-2.1.0',
+    '-DFETCHCONTENT_SOURCE_DIR_CALF=%(builddir)s/CALF-0.3.2',
+    '-DFETCHCONTENT_SOURCE_DIR_CAPIO_CL=%(builddir)s/CAPIO-CL-2.2.0',
     f'-DFETCHCONTENT_SOURCE_DIR_MTCL=%(builddir)s/MTCL-{local_mtcl_commit}',
     '-DFETCHCONTENT_SOURCE_DIR_YAML-CPP=%(builddir)s/yaml-cpp-yaml-cpp-0.9.0',
     '-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=%(builddir)s/tomlplusplus-3.4.0',

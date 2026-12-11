@@ -25,6 +25,10 @@ class CapioCl(CMakePackage):
 
     # Releases
     version(
+        "2.2.0",
+        sha256="3d2b6080080f67d05b5be1261b49b7dd9db4381d91da7901dbf3c45376f71a68",
+    )
+    version(
         "2.1.1",
         sha256="414b324898d348047eef41765f9a4bfbaaf880436cbcfcfbf8fdaaa1358c29bb",
     )
