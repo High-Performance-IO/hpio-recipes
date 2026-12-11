@@ -131,12 +131,17 @@ case $cmd in
         [[ -z ${2:-} || ${2:-} == --upload ]] || die "unknown option: $2"
         # Ask now, so that the upload does not wait for input after a long build
         [ "${2:-}" = --upload ] && ask_token
-        # Build without the token first: a failed build is never posted to the PR
+        # Build without the token first: a failed build is never posted to the PR.
+        # Test suites are skipped to save time, and because some hang inside Docker.
         TOKEN_SAVED=$TOKEN TOKEN=""
-        run eb --from-pr "$pr" --robot
+        # Easyconfigs in $STATE/overrides take precedence over the ones shipped with
+        # EasyBuild, to work around broken upstream dependencies
+        robot=--robot
+        [ -d "$STATE/overrides" ] && robot=--robot=/home/eb/overrides:
+        run eb --from-pr "$pr" "$robot" --skip-test-step
         TOKEN=$TOKEN_SAVED
         if [ "${2:-}" = --upload ]; then
-            run eb --from-pr "$pr" --robot --force --upload-test-report
+            run eb --from-pr "$pr" "$robot" --force --upload-test-report
         fi
         ;;
     shell)

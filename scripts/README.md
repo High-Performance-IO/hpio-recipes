@@ -62,6 +62,9 @@ scripts/eb-pr.sh test <PR> --upload   # build, then post the test report on the 
 The first build compiles the whole toolchain and can take hours. Later runs reuse it. If the
 build fails, nothing is uploaded.
 
+Test suites are skipped (`--skip-test-step`) while building, to save time and because some hang
+inside Docker. With `--upload`, the easyconfigs in your PR are then rebuilt with tests enabled.
+
 ### 5. Apply review changes
 
 Edit the files, then push only the ones you changed:
@@ -97,10 +100,17 @@ so you have to apply any such changes yourself with `update-pr`.
 | `no SSH agent`                   | `eval $(ssh-agent) && ssh-add`                                       |
 | `run 'ssh -T git@github.com'`    | Run that command once and accept GitHub's host key                   |
 | Token rejected                   | Create a new classic token (`ghp_...`) with `public_repo` and `gist` |
-| A build fails                    | `scripts/eb-pr.sh shell`, then `eb --from-pr <PR> --robot` to retry  |
+| A build fails                    | `scripts/eb-pr.sh shell`, then `eb --from-pr <PR> --robot --skip-test-step` |
 
 Logs of a failed build disappear when its container exits, so reproduce the failure from
 `shell` to read them.
+
+## Broken upstream dependencies
+
+If a dependency fails because of a problem already fixed on EasyBuild's `develop` branch (for
+example a source file that no longer downloads), save the fixed easyconfig under
+`~/eb-container/home/overrides/`. `test` uses it instead of the one shipped with EasyBuild.
+Remove it after updating EasyBuild.
 
 ## Updating EasyBuild
 
