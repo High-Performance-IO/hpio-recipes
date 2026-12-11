@@ -1,7 +1,7 @@
 easyblock = 'CMakeMake'
 
 name = 'CAPIO-CL'
-version = '2.1.1'
+version = '2.2.0'
 
 homepage = 'https://capio.hpc4ai.it/docs/coord-language/'
 description = """CAPIO-CL (Cross-Application Programmable I/O Coordination Language) enables users
@@ -30,7 +30,7 @@ sources = [
 ]
 
 checksums = [
-    {'CAPIO-CL-2.1.1.tar.gz': '414b324898d348047eef41765f9a4bfbaaf880436cbcfcfbf8fdaaa1358c29bb'},
+    {'CAPIO-CL-2.2.0.tar.gz': '3d2b6080080f67d05b5be1261b49b7dd9db4381d91da7901dbf3c45376f71a68'},
     {'tomlplusplus-3.4.0.tar.gz': '8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155'},
     {'jsoncons-1.8.1.tar.gz': '05657792d92f55be3e6494036c414e9d94237e3959fa46b073fdc712f4a9e56d'},
 ]
@@ -41,6 +41,7 @@ builddependencies = [
 
 dependencies = [
     ('CALF', '0.3.2'),
+    ('yaml-cpp', '0.9.0'),
 ]
 
 configopts = ' '.join([

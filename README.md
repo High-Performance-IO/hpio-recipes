@@ -96,8 +96,8 @@ This repository stores the [Spack](https://spack.readthedocs.io/) package reposi
 
 EasyBuild easyconfigs live under [easybuild/easyconfigs/c/](easybuild/easyconfigs/c/), structured to match `easybuilders/easybuild-easyconfigs` and ready for integration into `EESSI/software-layer`:
 
-- [CAPIO-2.0.0-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
-- [CAPIO-CL-2.1.1-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, depends on `CALF/0.3.2`, compatible with **EESSI 2026.06**).
+- [CAPIO-2.0.0-gompi-2026.1.eb](easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb) — Targets `gompi/2026.1` (`CMake/3.31.11`, depends on `CALF/0.3.2`, `CAPIO-CL/2.2.0` and `yaml-cpp/0.9.0`, compatible with **EESSI 2026.06**).
+- [CAPIO-CL-2.2.0-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.2.0-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, depends on `CALF/0.3.2` and `yaml-cpp/0.9.0`, compatible with **EESSI 2026.06**).
 - [CALF-0.3.2-GCCcore-15.2.0.eb](easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb) — Targets `GCCcore/15.2.0` (`CMake/3.31.11`, compatible with **EESSI 2026.06**).
 
 The easyconfigs pre-declare all nested `FetchContent` and `ExternalProject` dependencies in `sources` with verified SHA-256 `checksums` and configure CMake for offline EasyBuild and EESSI builds.
@@ -109,13 +109,27 @@ From the repository root, validate and build with EasyBuild:
 ```bash
 eb --check-style \
   easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb \
-  easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb \
+  easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.2.0-GCCcore-15.2.0.eb \
   easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
-eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.2.0-GCCcore-15.2.0.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
+
+### Submitting to upstream EasyBuild
+
+[scripts/eb-pr.sh](scripts/eb-pr.sh) opens and tests pull requests against `easybuilders/easybuild-easyconfigs` from an Ubuntu 24.04 container. It needs Docker, a fork of that repository, an SSH key loaded in `ssh-agent`, and a classic GitHub token with the `public_repo` and `gist` scopes. The token is prompted for and never saved.
+
+```bash
+scripts/eb-pr.sh check                      # style and checksum check
+scripts/eb-pr.sh new-pr                     # dry run, then open a PR after confirmation
+scripts/eb-pr.sh test <PR>                  # build the PR without uploading anything
+scripts/eb-pr.sh test <PR> --upload         # build and upload the test report
+scripts/eb-pr.sh update-pr <PR> "message" path/to/changed.eb
+```
+
+The fork is expected under `High-Performance-IO`; override with `EASYBUILD_GITHUB_ORG` (empty for a personal fork) and `EASYBUILD_GITHUB_USER`.
 
 ### Local Testing in EESSI
 
@@ -128,7 +142,7 @@ mkdir -p "$EESSI_USER_INSTALL"
 module load EESSI-extend
 
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
-eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
+eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.2.0-GCCcore-15.2.0.eb
 eb --robot --robot-paths="$PWD/easybuild/easyconfigs:" easybuild/easyconfigs/c/CALF/CALF-0.3.2-GCCcore-15.2.0.eb
 ```
 
@@ -141,7 +155,7 @@ module load CAPIO/2.0.0-gompi-2026.1
 capio_server --help
 ls -l "$EBROOTCAPIO/lib/libcapio_posix.so" "$EBROOTCAPIO/lib/libcapio_posix_fs.so"
 
-module load CAPIO-CL/2.1.1-GCCcore-15.2.0
+module load CAPIO-CL/2.2.0-GCCcore-15.2.0
 ls -l "$EBROOTCAPIOMINCL/lib/liblibcapio_cl.a" "$EBROOTCAPIOMINCL/include/capiocl.hpp"
 
 module load CALF/0.3.2-GCCcore-15.2.0

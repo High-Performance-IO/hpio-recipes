@@ -108,8 +108,8 @@ jobs:
             easyconfig: easybuild/easyconfigs/c/CAPIO/CAPIO-2.0.0-gompi-2026.1.eb
           - name: CAPIO-CL
             eessi_version: '2026.06'
-            module_name: CAPIO-CL/2.1.1-GCCcore-15.2.0
-            easyconfig: easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.1.1-GCCcore-15.2.0.eb
+            module_name: CAPIO-CL/2.2.0-GCCcore-15.2.0
+            easyconfig: easybuild/easyconfigs/c/CAPIO-CL/CAPIO-CL-2.2.0-GCCcore-15.2.0.eb
           - name: CALF
             eessi_version: '2026.06'
             module_name: CALF/0.3.2-GCCcore-15.2.0
